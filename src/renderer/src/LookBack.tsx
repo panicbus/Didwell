@@ -65,7 +65,11 @@ export function LookBack({
   return (
     <div ref={page} className={screen.screen}>
       <main className={screen.page} aria-label="Look back">
-        <Nav on="Look back" onGo={onGo} />
+        <Nav
+          on="Look back"
+          count={days.find(({ date }) => date === today)?.activities.length ?? 0}
+          onGo={onGo}
+        />
         <div className={styles.top}>
           <div>
             <h1 aria-live="polite">
@@ -93,7 +97,8 @@ export function LookBack({
                   setShortcut(name)
                 }}
               >
-                {name}
+                {name.startsWith('Last ') && <span className={styles.last}>Last </span>}
+                {name.replace('Last ', '')}
               </button>
             ))}
             <span className={styles.help}>
@@ -107,7 +112,7 @@ export function LookBack({
           </div>
         </div>
 
-        <div>
+        <div className={styles.strip}>
           <RangeStrip
             all={all}
             days={only(days, category)}

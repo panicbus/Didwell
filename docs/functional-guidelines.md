@@ -25,6 +25,7 @@ What the app has to do, as statements that can be checked. Keep behavior here an
 - Look back charts any stretch of the log: a strip of bars holds a lit pane to drag, stretch or move to a month. No typed dates, no calendar.
 - Picking a category in Look back narrows every chart to it.
 - Find searches every entry by words and category, and copies the list as plain text. Entries can be edited there.
+- Below 800px wide, each screen's tool sits at the bottom above the tabs: the daily buttons and log box, the dates, or the search.
 - Days without a log are never pointed out.
 - The window opens in the desktop layout the first time, then where it was left.
 - A click on the menu bar icon opens a small field to log from, with today's window in its corner, without bringing the window forward. Enter saves and it stays open for the next one. Escape or a click elsewhere closes it and keeps any words still in it. Right-click has the menu.

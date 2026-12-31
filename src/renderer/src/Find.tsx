@@ -15,11 +15,13 @@ export function Find({
   days,
   changes,
   error,
+  today,
   onGo
 }: {
   days: DaySummary[]
   changes: Changes
   error: string | null
+  today: string
   onGo: (screen: Screen) => void
 }): React.JSX.Element {
   const [typed, setTyped] = useState('')
@@ -41,7 +43,11 @@ export function Find({
   return (
     <div ref={page} className={screen.screen}>
       <main className={screen.page} aria-label="Find">
-        <Nav on="Find" onGo={onGo} />
+        <Nav
+          on="Find"
+          count={days.find(({ date }) => date === today)?.activities.length ?? 0}
+          onGo={onGo}
+        />
         <h1>Find</h1>
         <div className={styles.columns}>
           <div className={styles.search}>

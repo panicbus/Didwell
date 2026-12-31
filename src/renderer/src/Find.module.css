@@ -1,6 +1,6 @@
+/* At phone width its parts join the page, so the search can sit on the tabs. */
 .columns {
-  display: grid;
-  gap: 24px;
+  display: contents;
 }
 
 .columns > div {
@@ -8,14 +8,35 @@
 }
 
 .search {
+  position: sticky;
+  bottom: var(--tabs);
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-direction: column-reverse;
+  order: 1;
+  gap: 8px;
+  margin: auto -20px 0;
+  padding: 10px 20px 0;
+  border-top: 1px solid var(--hairline);
+  background: var(--bg);
+}
+
+/* One row of categories to swipe through, out to the edges. */
+.search [role='group'] {
+  margin: -3px -20px;
+  padding: 3px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.search [role='group'] > div {
+  flex-wrap: nowrap;
+  width: max-content;
 }
 
 .search input {
   width: 100%;
-  height: 60px;
+  height: 56px;
   padding: 0 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -52,13 +73,35 @@
 /* The search stays in view while the results scroll. */
 @media (min-width: 800px) {
   .columns {
+    display: grid;
     grid-template-columns: minmax(0, 400fr) minmax(0, 560fr);
     gap: 40px;
     align-items: start;
   }
 
   .search {
-    position: sticky;
     top: 28px;
+    bottom: auto;
+    flex-direction: column;
+    order: 0;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .search input {
+    height: 60px;
+  }
+
+  .search [role='group'] {
+    margin: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+
+  .search [role='group'] > div {
+    flex-wrap: wrap;
+    width: auto;
   }
 }

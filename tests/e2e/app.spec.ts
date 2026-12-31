@@ -57,6 +57,8 @@ async function resize(width: number, height: number): Promise<void> {
       .filter((el) => el.scrollWidth > el.clientWidth + 1)
       // The grips on the date strip hang over its ends on purpose.
       .filter((el) => !el.closest('[aria-label=Dates]'))
+      // At phone width the categories are one row to swipe through.
+      .filter((el) => el.getAttribute('aria-label') !== 'Category')
       .map((el) => el.className || el.textContent)
   )
   expect(pokingOut).toEqual([])
@@ -119,6 +121,74 @@ test('logs a day, celebrates at five and keeps it', async () => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await page.waitForTimeout(1000)
   await page.screenshot({ path: 'test-results/portrait-good.png' })
+})
+
+test('at phone width, the tools and tabs stay at the bottom', async () => {
+  await app.close()
+  fill()
+  await launch()
+  await resize(390, 844)
+  // A phone's scrollbars take no room.
+  await page.addStyleTag({ content: '* { scrollbar-width: none !important }' })
+  const tabs = page.getByRole('navigation', { name: 'Screens' }).last()
+  const y = async (part: Locator): Promise<number> => (await part.boundingBox())!.y
+  const scroll = (): Promise<void> => page.mouse.wheel(0, 900)
+  const box = page.getByRole('textbox', { name: 'What did you do?' })
+
+  for (const name of ['Morning routine', 'Meditate']) await daily(name).click()
+  await box.pressSequentially('Read a chapter 30m')
+  // Typing in the dock leaves the page where it was.
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(1000)
+  await page.screenshot({ path: 'test-results/phone-today.png' })
+  await page.mouse.move(195, 300)
+  for (const move of [async () => {}, scroll]) {
+    await move()
+    await page.waitForTimeout(200)
+    expect(await y(daily('Running'))).toBeGreaterThan(600)
+    expect(await y(box)).toBeGreaterThan(await y(daily('Running')))
+    expect(await y(tabs)).toBeGreaterThan(await y(box))
+    await expect(tabs).toBeInViewport({ ratio: 1 })
+  }
+  await page.screenshot({ path: 'test-results/phone-earlier.png' })
+
+  await tabs.getByRole('button', { name: 'Look back' }).click()
+  const dates = page.getByRole('group', { name: 'Dates' })
+  await scroll()
+  await page.waitForTimeout(200)
+  await page.screenshot({ path: 'test-results/phone-look-back.png' })
+  expect(await y(dates)).toBeGreaterThan(600)
+  expect(await y(page.getByRole('button', { name: '30 days' }))).toBeGreaterThan(await y(dates))
+  await expect(tabs).toBeInViewport({ ratio: 1 })
+
+  await tabs.getByRole('button', { name: 'Find' }).click()
+  const search = page.getByRole('searchbox')
+  await scroll()
+  await page.waitForTimeout(200)
+  await page.screenshot({ path: 'test-results/phone-find.png' })
+  expect(await y(search)).toBeGreaterThan(600)
+  await search.fill('no such thing')
+  await expect(page.getByText('Nothing matches')).toBeVisible()
+  expect(await y(search)).toBeGreaterThan(600)
+  await tabs.getByRole('button', { name: 'Today' }).click()
+  await page.getByRole('button', { name: 'Back to top' }).last().click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
+  await page.waitForTimeout(500)
+
+  // The smallest phone still in use, then the height a keyboard leaves.
+  await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]!.setMinimumSize(300, 300)
+  )
+  await resize(375, 667)
+  await page.screenshot({ path: 'test-results/phone-small.png' })
+  await resize(390, 508)
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect(tabs).toBeVisible()
+  await box.focus()
+  await expect(tabs).toBeHidden()
+  await expect(box).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: 'test-results/phone-typing.png' })
 })
 
 test('long entries wrap, so all the words stay in view', async () => {

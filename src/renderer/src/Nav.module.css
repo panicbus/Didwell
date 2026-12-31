@@ -1,7 +1,52 @@
 .nav {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Tabs. Find and Look back share .square, so these are set on the nav's own. */
+.nav .square {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text-soft);
+  font-size: 17px;
+  line-height: 20px;
+}
+
+.nav .square[aria-current] {
+  border-color: transparent;
+  background: var(--glass-amber);
+  color: var(--text);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  height: 22px;
+}
+
+.icon svg {
+  width: auto;
+  height: 22px;
+  margin: 0;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The small window is drawn much larger, so its lines are too. */
+.icon svg[viewBox^='20'] {
+  overflow: visible;
+  stroke-width: 18;
 }
 
 /* The app's square button. Lit when it is chosen. */
@@ -23,4 +68,30 @@
   border-color: var(--lead-lit);
   background: var(--glass-amber);
   font-weight: 700;
+}
+
+@media (min-width: 800px) {
+  .nav {
+    flex-wrap: wrap;
+  }
+
+  .nav .square {
+    display: block;
+    flex: none;
+    height: 48px;
+    padding: 0 16px;
+    border-color: var(--lead);
+    background: var(--glass-clear);
+    color: var(--text);
+    font-size: 18px;
+    line-height: inherit;
+  }
+
+  .nav .square[aria-current] {
+    border-color: var(--lead-lit);
+  }
+
+  .icon {
+    display: none;
+  }
 }

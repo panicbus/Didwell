@@ -205,7 +205,6 @@ function Logger({
         {good && seenShort && <Glitter sill={sill} />}
 
         <div className={styles.logger}>
-          <Nav on="Today" onGo={setScreen} />
           <Fanlight count={count} sillRef={sill} />
           <div>
             <h1 className={styles.title}>{formatWeekday(today.date)}</h1>
@@ -213,29 +212,33 @@ function Logger({
               {summarize(count)}
             </p>
           </div>
-          <LogForm today={today.date} input={input} onAdd={add} />
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-          <div className={styles.dailies} role="group" aria-label="Dailies">
-            {setup.shortcuts.map((name) => {
-              const done = today.activities.find((activity) => matchesDaily(activity.text, name))
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={Boolean(done)}
-                  onClick={() => void (done ? remove(done) : add(name))}
-                >
-                  <svg viewBox="0 0 14 14" aria-hidden="true">
-                    <path d={done ? 'M2.5 7.5 5.5 10.5 11.5 4' : 'M7 2.5V11.5M2.5 7H11.5'} />
-                  </svg>
-                  {name}
-                </button>
-              )
-            })}
+          <div className={styles.dock}>
+            <Nav on="Today" count={count} onGo={setScreen} />
+            <LogForm today={today.date} input={input} onAdd={add} />
+            {error && (
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+            )}
+            <div className={styles.dailies} role="group" aria-label="Dailies">
+              {setup.shortcuts.map((name) => {
+                const done = today.activities.find((activity) => matchesDaily(activity.text, name))
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={Boolean(done)}
+                    onClick={() => void (done ? remove(done) : add(name))}
+                  >
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d={done ? 'M2.5 7.5 5.5 10.5 11.5 4' : 'M7 2.5V11.5M2.5 7H11.5'} />
+                    </svg>
+                    {name}
+                  </button>
+                )
+              })}
+            </div>
+            <Light count={count} sill={sill} />
           </div>
         </div>
 
@@ -298,7 +301,9 @@ function Logger({
       </main>
 
       {screen === 'Look back' && <LookBack days={days} today={today.date} onGo={setScreen} />}
-      {screen === 'Find' && <Find days={days} changes={changes} error={error} onGo={setScreen} />}
+      {screen === 'Find' && (
+        <Find days={days} changes={changes} error={error} today={today.date} onGo={setScreen} />
+      )}
 
       {notice && (
         <div className={styles.toast} role="status">

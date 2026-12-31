@@ -17,7 +17,13 @@ export function Light({ count, sill }: { count: number; sill: SillRef }): React.
       )
     measure()
     addEventListener('resize', measure)
-    return () => removeEventListener('resize', measure)
+    // The window also shrinks by itself, to make room for a phone's keyboard.
+    const resized = new ResizeObserver(measure)
+    if (sill.current) resized.observe(sill.current.ownerSVGElement!)
+    return () => {
+      removeEventListener('resize', measure)
+      resized.disconnect()
+    }
   }, [sill])
 
   if (!place) return null

@@ -2,7 +2,7 @@
   position: fixed;
   /* Lines up with the right edge of the page, which stops growing at 1240px. */
   right: max(16px, calc((100vw - 1240px) / 2 + 24px));
-  bottom: 20px;
+  bottom: calc(var(--dock) + 8px);
   z-index: 1;
   display: grid;
   place-items: center;
@@ -22,6 +22,12 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+@media (min-width: 800px) {
+  .top {
+    bottom: 20px;
+  }
 }
 
 @keyframes show {

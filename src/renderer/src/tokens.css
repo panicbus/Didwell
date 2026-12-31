@@ -57,4 +57,11 @@
 
   --radius-sm: 6px;
   --radius-md: 10px;
+
+  /* Phone width: the tabs along the bottom, and the tools that sit on them. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabs: calc(72px + var(--safe-bottom));
+  /* About what the tabs and tools cover, so nothing lands under them. */
+  --dock: calc(228px + var(--safe-bottom));
 }

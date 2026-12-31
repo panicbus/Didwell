@@ -1,9 +1,22 @@
+/* At phone width its parts join the page, so the dates can sit on the tabs. */
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  align-items: center;
-  justify-content: space-between;
+  display: contents;
+}
+
+.strip,
+.shortcuts {
+  position: sticky;
+  z-index: 2;
+  order: 1;
+  margin: 0 -20px;
+  background: var(--bg);
+}
+
+.strip {
+  bottom: calc(var(--tabs) + 48px);
+  margin-top: auto;
+  padding: 10px 20px 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .sum {
@@ -13,13 +26,24 @@
 }
 
 .shortcuts {
+  bottom: var(--tabs);
   display: flex;
-  flex-wrap: wrap;
+  order: 2;
   gap: 8px;
+  margin-top: -16px;
+  padding: 0 20px;
 }
 
+.shortcuts > button {
+  flex: 1 1 auto;
+  padding: 0 6px;
+  font-size: 17px;
+}
+
+/* No room for the first word, or for help that needs a pointer. */
+.last,
 .help {
-  position: relative;
+  display: none;
 }
 
 .help button {
@@ -215,6 +239,42 @@
 }
 
 @media (min-width: 800px) {
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .strip,
+  .shortcuts {
+    position: static;
+    order: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .shortcuts {
+    flex-wrap: wrap;
+  }
+
+  .shortcuts > button {
+    flex: none;
+    padding: 0 16px;
+    font-size: 18px;
+  }
+
+  .last {
+    display: inline;
+  }
+
+  .help {
+    position: relative;
+    display: inline;
+  }
+
   .charts {
     grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
     align-items: start;
