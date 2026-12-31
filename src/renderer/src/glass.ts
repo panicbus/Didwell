@@ -1,4 +1,4 @@
-import type { Category } from '../../core/categories.ts'
+import { isListed, type Category } from '../../core/categories.ts'
 
 // The window's geometry, in a 400 x 208 drawing.
 const OUTER = ['#e58f84', '#f3b04f', '#8fb886', '#7fb2d0', '#a893cf']
@@ -9,9 +9,14 @@ export const WEDGES = [0, 1, 2, 3, 4]
 export const paneColor = (index: number): string => OUTER[index % OUTER.length]!
 export const paleColor = (index: number): string => INNER[index % INNER.length]!
 
-/** tokens.css has a color for every category. */
-export const categoryColor = (category: Category): string =>
-  `var(--${category.toLowerCase().replace(' ', '-')})`
+const OWN_COLORS = 6
+
+/** tokens.css has a color for every listed category, and some for typed ones to share. */
+export function categoryColor(category: Category, categories: readonly Category[]): string {
+  if (isListed(category)) return `var(--${category.toLowerCase().replace(' ', '-')})`
+  const own = categories.filter((name) => !isListed(name)).indexOf(category)
+  return `var(--own-${(own % OWN_COLORS) + 1})`
+}
 
 function point(radius: number, wedge: number): string {
   const angle = Math.PI * (1 - wedge / 5)

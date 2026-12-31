@@ -26,6 +26,8 @@ npm run dev
 
 The window opens, and a small arch appears in the menu bar. If your menu bar is full, macOS may hide the arch. The Dock icon opens the window too.
 
+The first time, Didwell asks which categories to sort your days into and which things you do often. Those become one-click shortcut buttons. Pick from the lists or type your own.
+
 ## Turn on sorting
 
 Sorting uses [Ollama](https://ollama.com), a free app that runs AI models on your own computer. Install it, open it, then get the model:
@@ -58,10 +60,10 @@ The installed app starts with an empty log of its own, separate from the one `np
 
 ## Make it yours
 
-The categories and the daily buttons are set in the code:
+Setup runs once per log. The lists it offers are set in the code:
 
-- `src/core/categories.ts` lists the categories. Each one also needs a color in `src/renderer/src/tokens.css` and a few examples in `src/core/starter-examples.ts`.
-- `src/core/dailies.ts` has the daily buttons.
+- `src/core/categories.ts` lists the categories. Each one also needs a color in `src/renderer/src/tokens.css`, a few examples in `src/core/starter-examples.ts` and a line in `src/renderer/src/SetupScreen.tsx`.
+- `src/core/dailies.ts` has the shortcut buttons, each with its category.
 
 ## Where your log lives
 

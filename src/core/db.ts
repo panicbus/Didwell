@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import type { Activity, DaySummary } from '../preload/api.ts'
-import { isCategory, type Category } from './categories.ts'
-import { dailyCategories, sameThing } from './dailies.ts'
+import { CATEGORIES, type Category } from './categories.ts'
+import { dailyCategories, FIRST_SHORTCUTS, sameThing, SHORTCUTS, type Setup } from './dailies.ts'
 import { parseDuration } from './duration.ts'
 
 /** A row from outside the app, such as an import from another one. */
@@ -57,12 +57,54 @@ const MIND_IS_SELF_CARE = `
   pragma user_version = 3;
 `
 
+// Holds one row once setup is done, as JSON lists.
+const SETUP = `
+  create table setup (
+    id integer primary key check (id = 1),
+    categories text not null,
+    shortcuts text not null
+  ) strict;
+  pragma user_version = 4;
+`
+
+/** What every log had before there was a choice. */
+const EVERYTHING: Setup = { categories: [...CATEGORIES], shortcuts: FIRST_SHORTCUTS }
+
 export function openDb(path: string): DatabaseSync {
   const db = new DatabaseSync(path)
   const version = Number(db.prepare('pragma user_version').get()?.['user_version'])
-  const missing = [SCHEMA, CATEGORIES_AND_EDITS, MIND_IS_SELF_CARE].slice(version).join('')
-  if (missing) db.exec(`begin; ${missing} commit;`)
+  const missing = [SCHEMA, CATEGORIES_AND_EDITS, MIND_IS_SELF_CARE, SETUP].slice(version).join('')
+  if (missing) {
+    db.exec(`begin; ${missing}`)
+    // Only a new log gets asked.
+    if (version > 0) saveSetup(db, EVERYTHING)
+    db.exec('commit')
+  }
   return db
+}
+
+/** Null until setup is done. */
+export function getSetup(db: DatabaseSync): Setup | null {
+  const row = db.prepare('select categories, shortcuts from setup').get() as
+    { categories: string; shortcuts: string } | undefined
+  return row
+    ? { categories: JSON.parse(row.categories), shortcuts: JSON.parse(row.shortcuts) }
+    : null
+}
+
+/** Listed names in the app's order, then the typed ones in theirs. */
+const inOrder = (listed: readonly string[], picked: string[]): string[] => [
+  ...listed.filter((name) => picked.includes(name)),
+  ...new Set(picked.filter((name) => !listed.includes(name)))
+]
+
+export function saveSetup(db: DatabaseSync, { categories, shortcuts }: Setup): void {
+  if (categories.length === 0) throw new Error('No categories')
+  if ([...categories, ...shortcuts].some((name) => !name.trim())) throw new Error('Blank name')
+  db.prepare('insert or replace into setup (id, categories, shortcuts) values (1, ?, ?)').run(
+    JSON.stringify(inOrder(CATEGORIES, categories)),
+    JSON.stringify(inOrder(Object.keys(SHORTCUTS), shortcuts))
+  )
 }
 
 /** Adds imported rows. Running it again updates the same rows, never adds copies
@@ -109,7 +151,7 @@ function readEntry(typed: string): { text: string; minutes: number | null } {
 
 export function logActivity(db: DatabaseSync, date: string, typed: string): Activity {
   const { text, minutes } = readEntry(typed)
-  const category = familiarCategory(familiarCategories(db), text)
+  const category = familiarCategories(db)(text)
   const { lastInsertRowid } = db
     .prepare(
       `insert into activities (date, position, text, minutes, category, sorted_by)
@@ -135,22 +177,22 @@ export function editActivity(db: DatabaseSync, id: number, typed: string): void 
 }
 
 export function setCategory(db: DatabaseSync, id: number, category: Category): void {
-  if (!isCategory(category)) throw new Error('No such category')
+  const { categories } = getSetup(db) ?? EVERYTHING
+  if (!categories.includes(category)) throw new Error('No such category')
   db.prepare("update activities set category = ?, sorted_by = 'you' where id = ?").run(category, id)
 }
 
-/** What each thing was last sorted as by hand, with the dailies as a start. */
-function familiarCategories(db: DatabaseSync): Map<string, Category> {
-  const familiar = dailyCategories()
+/** Finds what a thing was last sorted as by hand, with the dailies as a start. */
+function familiarCategories(db: DatabaseSync): (text: string) => Category | null {
+  const setup = getSetup(db) ?? EVERYTHING
+  const familiar = dailyCategories(setup)
   const picked = db
     .prepare("select text, category from activities where sorted_by = 'you' order by date, id")
     .all() as { text: string; category: Category }[]
   for (const { text, category } of picked) familiar.set(sameThing(text), category)
-  return familiar
-}
-
-function familiarCategory(familiar: Map<string, Category>, text: string): Category | null {
-  return familiar.get(sameThing(text)) ?? (/\bkids?\b/i.test(text) ? 'Kids' : null)
+  const kids = setup.categories.includes('Kids')
+  return (text) =>
+    familiar.get(sameThing(text)) ?? (kids && /\bkids?\b/i.test(text) ? 'Kids' : null)
 }
 
 /** Sorts entries whose words were sorted before, over anything the model said. */
@@ -166,7 +208,7 @@ export function sortFamiliar(db: DatabaseSync): void {
   }[]
   const save = db.prepare("update activities set category = ?, sorted_by = 'match' where id = ?")
   for (const { id, text } of unsorted) {
-    const category = familiarCategory(familiar, text)
+    const category = familiar(text)
     if (category) save.run(category, id)
   }
 }

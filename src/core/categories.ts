@@ -16,7 +16,10 @@ export const CATEGORIES = [
   'Kids'
 ] as const
 
-export type Category = (typeof CATEGORIES)[number]
+export type ListedCategory = (typeof CATEGORIES)[number]
 
-export const isCategory = (value: unknown): value is Category =>
-  (CATEGORIES as readonly unknown[]).includes(value)
+/** One of the above, or a name typed at setup. */
+export type Category = string
+
+export const isListed = (category: Category): category is ListedCategory =>
+  (CATEGORIES as readonly Category[]).includes(category)

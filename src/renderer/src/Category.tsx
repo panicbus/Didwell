@@ -1,4 +1,6 @@
-import { CATEGORIES, type Category } from '../../core/categories.ts'
+import { use } from 'react'
+import type { Category } from '../../core/categories.ts'
+import { Categories } from './categories.ts'
 import { categoryColor } from './glass.ts'
 import styles from './Category.module.css'
 
@@ -10,7 +12,8 @@ export function Glass({
   category: Category | null
   unsure?: boolean
 }): React.JSX.Element {
-  const color = category ? categoryColor(category) : 'var(--lead)'
+  const categories = use(Categories)
+  const color = category ? categoryColor(category, categories) : 'var(--lead)'
   const filled = category && !unsure
   return (
     <span
@@ -29,7 +32,7 @@ export function CategoryButtons({
 }): React.JSX.Element {
   return (
     <div className={styles.buttons}>
-      {CATEGORIES.map((name) => (
+      {use(Categories).map((name) => (
         <button
           key={name}
           type="button"

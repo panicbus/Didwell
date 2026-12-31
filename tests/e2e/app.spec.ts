@@ -11,7 +11,9 @@ import {
   type Locator,
   type Page
 } from '@playwright/test'
-import { openDb, saveActivities } from '../../src/core/db.ts'
+import { CATEGORIES } from '../../src/core/categories.ts'
+import { FIRST_SHORTCUTS } from '../../src/core/dailies.ts'
+import { openDb, saveActivities, saveSetup } from '../../src/core/db.ts'
 import { wordVectors } from '../word-vectors.ts'
 
 let app: ElectronApplication
@@ -63,6 +65,7 @@ async function resize(width: number, height: number): Promise<void> {
 test.beforeEach(async () => {
   path = join(mkdtempSync(join(tmpdir(), 'didwell-')), 'test.db')
   const db = openDb(path)
+  saveSetup(db, { categories: [...CATEGORIES], shortcuts: FIRST_SHORTCUTS })
   const row = {
     sourceList: 'list-1',
     position: 0,
@@ -583,4 +586,74 @@ test('finds, edits and copies entries', async () => {
   await find.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Kids' }).click()
   await expect(status).toHaveText('Nothing matches')
   await resize(400, 800)
+})
+
+test('a new install picks its categories and buttons, once', async () => {
+  await app.close()
+  path = join(mkdtempSync(join(tmpdir(), 'didwell-')), 'new.db')
+  await launch()
+  const press = (name: string): Promise<void> => page.getByRole('button', { name }).click()
+  const title = page.getByRole('heading', { level: 1 })
+  const own = page.getByRole('textbox', { name: 'Add your own' })
+  const picks = page.getByRole('main').getByRole('group').getByRole('button', { pressed: true })
+
+  await expect(title).toHaveText('What fills your days?')
+  await resize(1100, 760)
+  await page.screenshot({ path: 'test-results/setup-1.png' })
+  // The menu bar icon waits too.
+  await app.evaluate(() =>
+    (globalThis as unknown as { tray: Electron.Tray }).tray.emit('click', {}, {})
+  )
+  expect(app.windows()).toHaveLength(1)
+
+  // Typing a listed name picks it instead of adding a second one.
+  await own.fill('coding')
+  await own.press('Enter')
+  await expect(page.getByRole('button', { name: 'Coding' })).toHaveAttribute('aria-pressed', 'true')
+  await own.fill('Pottery')
+  await own.press('Enter')
+  await expect(own).toHaveValue('')
+  await own.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: 'test-results/setup-1-own.png' })
+  await resize(390, 700)
+  await page.screenshot({ path: 'test-results/setup-1-narrow.png' })
+  await resize(1100, 760)
+
+  await press('Continue')
+  await expect(title).toHaveText('What do you do often?')
+  await expect(page.getByRole('button', { name: 'Client call' })).toHaveCount(0)
+  await press('Cook')
+  await press('Running')
+  await own.fill('Feed the cat')
+  await own.press('Enter')
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: 'test-results/setup-2.png' })
+
+  // Without its category, a button goes too. Without any, there is no way on.
+  await press('Back')
+  for (let left = await picks.count(); left > 0; left--) await picks.first().click()
+  await press('Continue')
+  await expect(page.getByRole('alert')).toHaveText('Pick at least one category.')
+  await press('Home')
+  await own.fill('Pottery')
+  await press('Continue')
+  await own.fill('Call Mom')
+  await press('Start logging')
+
+  const buttons = page.getByRole('group', { name: 'Dailies' }).getByRole('button')
+  await expect(buttons).toHaveText(['Cook', 'Feed the cat', 'Call Mom'])
+  await daily('Feed the cat').click()
+  await expect(daily('Feed the cat')).toHaveAttribute('aria-pressed', 'true')
+  await page.waitForTimeout(1000)
+  await page.screenshot({ path: 'test-results/setup-done.png' })
+  await press('Find')
+  await expect(page.getByRole('group', { name: 'Category' }).getByRole('button')).toHaveText([
+    'Home',
+    'Pottery'
+  ])
+
+  await app.close()
+  await launch()
+  await expect(daily('Call Mom')).toBeVisible()
 })

@@ -3,6 +3,7 @@ import type { Api } from './api.ts'
 
 const api: Api = {
   getLog: () => ipcRenderer.invoke('log:get'),
+  saveSetup: (setup) => ipcRenderer.invoke('setup:save', setup),
   add: (text) => ipcRenderer.invoke('log:add', text),
   edit: (id, text) => ipcRenderer.invoke('log:edit', id, text),
   setCategory: (id, category) => ipcRenderer.invoke('log:categorize', id, category),

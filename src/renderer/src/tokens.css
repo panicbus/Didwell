@@ -45,6 +45,13 @@
   --people: #e8cb5c;
   --volunteer: #b3bd55;
   --kids: #ef7d4a;
+  /* For categories typed at setup, in turn. */
+  --own-1: #3f8f8a;
+  --own-2: #c2577f;
+  --own-3: #7a8f3c;
+  --own-4: #9c5f35;
+  --own-5: #5b6480;
+  --own-6: #c98bd0;
 
   --font-header: 'Quicksand Variable', Lato, sans-serif;
 

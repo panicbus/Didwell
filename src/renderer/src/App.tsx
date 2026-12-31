@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { DAILIES, matchesDaily } from '../../core/dailies.ts'
+import { matchesDaily, type Setup } from '../../core/dailies.ts'
 import { readDay } from '../../core/past-day.ts'
 import type { Activity, Log } from '../../preload/api.ts'
 import styles from './App.module.css'
+import { Categories } from './categories.ts'
 import { Day, type Changes } from './Day.tsx'
 import dayStyles from './Day.module.css'
 import { lastWeek, summarize, wasGoodDay } from './day.ts'
@@ -17,6 +18,7 @@ import { MonthSlider } from './MonthSlider.tsx'
 import nav from './Nav.module.css'
 import { Nav, type Screen } from './Nav.tsx'
 import { ReviewScreen } from './ReviewScreen.tsx'
+import { SetupScreen } from './SetupScreen.tsx'
 import { ToTop } from './ToTop.tsx'
 
 const UNDO_MS = 12_000
@@ -78,24 +80,30 @@ export default function App(): React.JSX.Element {
       </main>
     )
   }
+  if (!log.setup) return <SetupScreen onDone={refresh} />
   return (
-    <Logger
-      key={log.today.date}
-      log={log}
-      refresh={refresh}
-      notice={notice}
-      setNotice={setNotice}
-    />
+    <Categories value={log.setup.categories}>
+      <Logger
+        key={log.today.date}
+        log={log}
+        setup={log.setup}
+        refresh={refresh}
+        notice={notice}
+        setNotice={setNotice}
+      />
+    </Categories>
   )
 }
 
 function Logger({
   log,
+  setup,
   refresh,
   notice,
   setNotice
 }: {
   log: Log
+  setup: Setup
   refresh: () => Promise<void>
   notice: Notice | null
   setNotice: (notice: Notice | null) => void
@@ -212,7 +220,7 @@ function Logger({
             </p>
           )}
           <div className={styles.dailies} role="group" aria-label="Dailies">
-            {DAILIES.map((name) => {
+            {setup.shortcuts.map((name) => {
               const done = today.activities.find((activity) => matchesDaily(activity.text, name))
               return (
                 <button

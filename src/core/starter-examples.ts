@@ -1,7 +1,7 @@
-import type { Category } from './categories.ts'
+import type { ListedCategory } from './categories.ts'
 
 /** Gives sorting something to go on before anything was sorted by hand. */
-export const STARTER_EXAMPLES: Record<Category, string[]> = {
+export const STARTER_EXAMPLES: Record<ListedCategory, string[]> = {
   Exercise: ['stretched', 'did situps', '30 pushups', 'went for a run', 'bike ride', 'gym', 'hike'],
   'Self-care': ['meditated', 'journaling', 'therapy', 'took time to rest', 'gratitude list', 'nap'],
   Reading: ['read a book', 'read 20 pages', 'finished the novel', 'read the newspaper', 'comics'],

@@ -70,7 +70,7 @@ test('sorting never changes a category you picked', () => {
 test('refuses a category that does not exist', () => {
   const db = openDb(':memory:')
   const { id } = logActivity(db, DAY, 'Running')
-  expect(() => setCategory(db, id, 'Nope' as never)).toThrow()
+  expect(() => setCategory(db, id, 'Nope')).toThrow()
 })
 test('a version 1 log opens with everything in it', () => {
   const path = join(mkdtempSync(join(tmpdir(), 'didwell-')), 'old.db')
@@ -94,6 +94,7 @@ test('entries sorted under Mind move to its new name, Self-care', () => {
   const old = openDb(path)
   const { id } = logActivity(old, DAY, 'journaling')
   old.exec(`update activities set category = 'Mind', sorted_by = 'you' where id = ${id};
+    drop table setup;
     pragma user_version = 2;`)
   old.close()
   expect(all(openDb(path))).toEqual([{ text: 'journaling', category: 'Self-care' }])

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
-import { CATEGORIES, type Category } from './categories.ts'
-import { handSorted, saveGuess, waitingToSort } from './db.ts'
+import { CATEGORIES, isListed, type Category } from './categories.ts'
+import { getSetup, handSorted, saveGuess, waitingToSort } from './db.ts'
 import { sameThing } from './dailies.ts'
 import type { Review } from '../preload/api.ts'
 import { STARTER_EXAMPLES } from './starter-examples.ts'
@@ -22,9 +22,14 @@ export interface Guess {
 const NEIGHBORS = 2
 const SURE_MARGIN = 0.04
 
-const STARTERS: Example[] = CATEGORIES.flatMap((category) =>
-  STARTER_EXAMPLES[category].map((text) => ({ text, category }))
-)
+/** A category typed at setup starts with only its name to go on. */
+const starters = (categories: readonly Category[]): Example[] =>
+  categories.flatMap((category) =>
+    (isListed(category) ? STARTER_EXAMPLES[category] : [category]).map((text) => ({
+      text,
+      category
+    }))
+  )
 
 // Ollama sometimes refuses the whole log at once.
 const BATCH = 100
@@ -60,9 +65,10 @@ const closeness = (a: number[], b: number[]): number => a.reduce((sum, x, i) => 
 export async function guessCategories(
   texts: string[],
   learned: Example[],
-  embed: Embed
+  embed: Embed,
+  categories: readonly Category[] = CATEGORIES
 ): Promise<Guess[]> {
-  const examples = [...STARTERS, ...learned]
+  const examples = [...starters(categories), ...learned]
   const vectors = await embed(
     [...examples, ...texts.map((text) => ({ text }))].map(({ text }) => sameThing(text))
   )
@@ -80,7 +86,9 @@ export async function guessCategories(
         return { category, score: nearest.reduce((a, b) => a + b, 0) / nearest.length }
       })
       .sort((a, b) => b.score - a.score)
-    return { category: best!.category, sure: best!.score - second!.score >= SURE_MARGIN }
+    // With one category there is nothing to compare it with.
+    const sure = second !== undefined && best!.score - second.score >= SURE_MARGIN
+    return { category: best!.category, sure }
   })
 }
 
@@ -97,7 +105,8 @@ export async function sortNew(
   const guesses = await guessCategories(
     waiting.map(({ text }) => text),
     handSorted(db),
-    embed
+    embed,
+    getSetup(db)?.categories
   )
   const changed = waiting.filter((entry, i) => saveGuess(db, entry, guesses[i]!))
   return {

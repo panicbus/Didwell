@@ -1,4 +1,5 @@
 import type { Category } from '../core/categories.ts'
+import type { Setup } from '../core/dailies.ts'
 
 export interface Activity {
   id: number
@@ -20,6 +21,8 @@ export interface Log {
   today: DaySummary
   /** Days before today, newest first. */
   earlier: DaySummary[]
+  /** Null on a new install, until setup is done. */
+  setup: Setup | null
 }
 
 /** One unsure entry to look at, or null when there are none. */
@@ -30,6 +33,7 @@ export interface Review {
 
 export interface Api {
   getLog: () => Promise<Log>
+  saveSetup: (setup: Setup) => Promise<void>
   /** Logs to the current day, or to the past day the words end with. */
   add: (text: string) => Promise<Activity>
   edit: (id: number, text: string) => Promise<void>

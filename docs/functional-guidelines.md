@@ -14,6 +14,10 @@ What the app has to do, as statements that can be checked. Keep behavior here an
 
 ## Interactions
 
+- A new install starts with setup: pick categories, then the one-click shortcut buttons that suit them. Both steps take typed names too. It runs once, and nothing is logged or sorted before it is done.
+- A log from before setup existed never sees it. It keeps every category and its three buttons.
+- Only picked categories are offered and sorted into. A typed category starts with only its name to sort by.
+- A typed shortcut button has no category. What it logs is sorted like any other entry, and a category picked by hand sticks.
 - Each day in the record is its own box under its date.
 - Long entries wrap in the typing box, so all the words stay in view.
 - Unsure entries can be reviewed one at a time, the most common kind first.

@@ -3,13 +3,16 @@ import { dirname, join } from 'node:path'
 import { app, BrowserWindow, globalShortcut, ipcMain, Menu, screen, Tray } from 'electron'
 import { backUpDaily } from '../core/backup.ts'
 import type { Category } from '../core/categories.ts'
+import type { Setup } from '../core/dailies.ts'
 import {
   editActivity,
+  getSetup,
   listDays,
   logActivity,
   openDb,
   removeActivity,
   restoreActivity,
+  saveSetup,
   setCategory,
   sortFamiliar,
   undoSorting
@@ -143,12 +146,14 @@ app.whenReady().then(() => {
 
   mkdirSync(dirname(dbPath), { recursive: true })
   const db = openDb(dbPath)
-  sortFamiliar(db)
+  // Nothing is sorted before the categories are picked.
+  if (getSetup(db)) sortFamiliar(db)
   // The renderer asks for the log after every change, so this follows each one.
   const embed = ollamaEmbedder(process.env['DIDWELL_OLLAMA'] ?? 'http://127.0.0.1:11434')
   let sorting = false
   let askedAgain = false
   async function sort(): Promise<void> {
+    if (!getSetup(db)) return
     if (sorting) {
       askedAgain = true
       return
@@ -188,8 +193,13 @@ app.whenReady().then(() => {
     const days = listDays(db)
     return {
       today: days.find((day) => day.date === date) ?? { date, activities: [] },
-      earlier: days.filter((day) => day.date < date)
+      earlier: days.filter((day) => day.date < date),
+      setup: getSetup(db)
     }
+  })
+  ipcMain.handle('setup:save', (_, setup: Setup) => {
+    saveSetup(db, setup)
+    sortFamiliar(db)
   })
   ipcMain.handle('log:add', (event, typed: string) => {
     const { text, date } = readDay(typed, today())
@@ -224,10 +234,12 @@ app.whenReady().then(() => {
   // A new day starts with an unlit window.
   setInterval(lightTray, 60_000)
   tray.setToolTip('Didwell')
-  tray.on('click', (_, icon) => toggleQuick(icon))
+  // Setup comes before the first thing logged.
+  const openField = (icon: Place): void => (getSetup(db) ? toggleQuick(icon) : openWindow())
+  tray.on('click', (_, icon) => openField(icon))
   // So the smoke test can click it.
   Object.assign(globalThis, { tray })
-  const log = (): void => toggleQuick(tray!.getBounds())
+  const log = (): void => openField(tray!.getBounds())
   const shortcut = globalShortcut.register(SHORTCUT, log) ? SHORTCUT : null
   tray.on('right-click', () =>
     tray?.popUpContextMenu(
