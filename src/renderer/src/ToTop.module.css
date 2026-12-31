@@ -1,0 +1,31 @@
+.top {
+  position: fixed;
+  /* Lines up with the right edge of the page, which stops growing at 1240px. */
+  right: max(16px, calc((100vw - 1240px) / 2 + 24px));
+  bottom: 20px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--lead);
+  border-radius: 5px;
+  background: var(--glass-clear);
+  cursor: pointer;
+  animation: show 150ms ease-out;
+}
+
+.top svg {
+  width: 18px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

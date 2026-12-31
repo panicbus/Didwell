@@ -1,0 +1,13 @@
+appId: com.panicbusapps.didwell
+files:
+  - out/**/*
+  - package.json
+  - resources/**
+mac:
+  category: public.app-category.productivity
+  target: dmg
+  notarize: false
+  # Built and used on the same Mac, so it is signed for that Mac only.
+  identity: '-'
+  hardenedRuntime: false
+npmRebuild: false

@@ -1,0 +1,53 @@
+/* Panicbus light palette. tests/palette.test.ts holds the contrast. */
+:root {
+  --bg: #faf7f2;
+  --card: #ffffff;
+  --tile: #f3ede3;
+  --hairline: #e6ded2;
+  --border-strong: #8b8272;
+
+  --text: #1d1a21;
+  --text-soft: #57515f;
+  --label: #675f73;
+
+  /* Amber fills carry dark ink: white on amber is too hard to read. */
+  --accent: #ffb12b;
+  --on-accent: #17141c;
+  --accent-text: #8a5200;
+  --focus: #8a5200;
+  --danger: #b93424;
+
+  /* The window: glass with no light behind it, and the lead between panes. */
+  --glass-off: #efe8dc;
+  --glass-off-pale: #f5f0e7;
+  --glass-clear: #fdfaf5;
+  --glass-amber: #ffd68a;
+  --lead: #b9ad99;
+  --lead-lit: #d18a12;
+
+  /* How strong the colored light is, before and after five things. */
+  --beam: 0.28;
+  --beam-bright: 0.5;
+
+  /* Categories. Always shown with their name. */
+  --exercise: #e58f84;
+  --self-care: #a893cf;
+  --reading: #b5695f;
+  --coding: #7fb2d0;
+  --misc-computer: #9aa7b8;
+  --job-search: #f3b04f;
+  --consulting: #5a7fb5;
+  --freelance: #7d66a8;
+  --posting: #e39ac0;
+  --home: #8fb886;
+  --errands: #c9a27a;
+  --appointment: #5fb8a8;
+  --people: #e8cb5c;
+  --volunteer: #b3bd55;
+  --kids: #ef7d4a;
+
+  --font-header: 'Quicksand Variable', Lato, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}

@@ -1,0 +1,58 @@
+/* One box: the words get its full width and the button sits under them. */
+.form {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.form:has(textarea:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.form textarea {
+  field-sizing: content;
+  max-height: 128px;
+  padding: 6px 8px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 21px;
+  line-height: 29px;
+  resize: none;
+}
+
+.form textarea::placeholder {
+  color: var(--label);
+}
+
+.form button {
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (min-width: 800px) {
+  .form button {
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,8 @@
+npx lint-staged
+npm run typecheck
+npm test
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --no-banner
+else
+  echo "gitleaks not installed; skipping secret scan (brew install gitleaks)"
+fi

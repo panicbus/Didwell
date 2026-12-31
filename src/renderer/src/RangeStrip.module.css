@@ -1,0 +1,91 @@
+.strip {
+  /* Room for the grips at both ends. */
+  margin: 0 8px;
+}
+
+.bars {
+  position: relative;
+  height: 48px;
+  border-bottom: 2px solid var(--lead);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.bars svg {
+  display: block;
+  width: 100%;
+  height: 46px;
+  fill: var(--lead);
+}
+
+.bars .chosen {
+  fill: var(--lead-lit);
+}
+
+/* A pane of amber glass. Drag it, or stretch it by either side. */
+.pane {
+  position: absolute;
+  top: 0;
+  bottom: -2px;
+  background: rgb(255 177 43 / 20%);
+  cursor: grab;
+}
+
+.pane:active {
+  cursor: grabbing;
+}
+
+.pane span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border-radius: 4px;
+  background: var(--lead-lit);
+  cursor: ew-resize;
+}
+
+/* The line down each grip. */
+.pane span::after {
+  position: absolute;
+  inset: 14px 6px;
+  background: var(--card);
+  content: '';
+}
+
+.pane .from {
+  left: -7px;
+}
+
+.pane .to {
+  right: -7px;
+}
+
+.months {
+  display: flex;
+}
+
+.months button {
+  container-type: inline-size;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.months button[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* A month that has barely started has no room for its name. */
+@container (max-width: 34px) {
+  .months button span {
+    display: none;
+  }
+}

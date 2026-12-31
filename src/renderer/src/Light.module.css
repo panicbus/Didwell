@@ -1,0 +1,47 @@
+.light,
+.glitter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.light {
+  z-index: -1;
+}
+
+/* tests/palette.test.ts keeps text readable at the brighter strength. */
+.light path {
+  opacity: var(--beam);
+  transition: opacity 900ms ease-out;
+  animation: pour 700ms ease-out;
+}
+
+.bright path {
+  opacity: var(--beam-bright);
+}
+
+.glitter {
+  z-index: 1;
+}
+
+@keyframes pour {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light path {
+    animation-name: fade;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

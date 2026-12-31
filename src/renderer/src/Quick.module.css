@@ -1,0 +1,32 @@
+/* Fills its own small window, so the words scroll and it never grows. */
+.quick {
+  height: 100vh;
+  padding: 8px;
+}
+
+.quick form {
+  height: 100%;
+}
+
+.quick textarea {
+  flex: 1;
+}
+
+.quick svg {
+  flex: none;
+  width: 84px;
+  margin-left: 6px;
+}
+
+.quick p {
+  flex: 1;
+  margin: 0;
+  padding-left: 8px;
+  color: var(--text-soft);
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.quick .failed {
+  color: var(--danger);
+}

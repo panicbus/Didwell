@@ -1,0 +1,46 @@
+/* Look back and Find cover the logger, which keeps its place underneath. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  background: var(--bg);
+  scrollbar-color: var(--lead) transparent;
+  scrollbar-width: thin;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 24px 80px;
+}
+
+.page h1,
+.page h2 {
+  margin: 0;
+  font-family: var(--font-header);
+}
+
+.page h1 {
+  font-size: 36px;
+  line-height: 44px;
+}
+
+.page h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+@media (min-width: 800px) {
+  .page {
+    padding: 28px 38px 80px;
+  }
+
+  .page h1 {
+    font-size: 44px;
+    line-height: 52px;
+  }
+}

@@ -1,0 +1,45 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    400 16px/1.5 Lato,
+    system-ui,
+    sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Pressed at once, so even a quick click shows, then a small spring back. */
+button {
+  transition:
+    scale 300ms cubic-bezier(0.3, 1.8, 0.5, 1),
+    background 300ms ease-out,
+    border-color 300ms ease-out;
+}
+
+button:active {
+  scale: 0.94;
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active {
+    scale: none;
+    opacity: 0.7;
+  }
+}
+
+/* Words that were searched for. */
+::highlight(found) {
+  background: var(--glass-amber);
+}

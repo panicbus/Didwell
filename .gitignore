@@ -1,0 +1,14 @@
+node_modules/
+out/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.eslintcache
+.DS_Store
+.env*
+
+# Real activity history. Never commit it.
+data/
+*.db
+*.db-*

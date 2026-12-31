@@ -1,0 +1,279 @@
+/* Narrow windows are short on height, so the whole page scrolls. */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-color: var(--lead) transparent;
+  scrollbar-width: thin;
+  isolation: isolate;
+}
+
+.failed {
+  padding: 24px;
+  font-size: 20px;
+}
+
+.page h1,
+.page h2 {
+  margin: 0;
+  font-family: var(--font-header);
+  font-weight: 700;
+}
+
+.logger {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 12px;
+}
+
+.title {
+  font-size: 36px;
+  line-height: 40px;
+}
+
+.summary {
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+/* Widths follow the words, and each row shares its spare room evenly. */
+.dailies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dailies button {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 10px;
+  border: 2px solid var(--lead);
+  border-radius: 5px;
+  background: var(--glass-clear);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.dailies button[aria-pressed='true'] {
+  border-color: var(--lead-lit);
+  background: var(--glass-amber);
+}
+
+.dailies svg {
+  flex: none;
+  width: 14px;
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dailies button[aria-pressed='true'] svg {
+  stroke: var(--on-accent);
+  stroke-width: 2;
+}
+
+.record {
+  padding: 0 24px 24px;
+}
+
+.record h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+/* The narrow layout has no Today heading: the big weekday is right above. */
+.todayTitle + ul {
+  margin-top: -10px;
+}
+
+.todayTitle + ul li:first-child {
+  border-top: 0;
+}
+
+.week,
+.todayTitle {
+  display: none;
+}
+
+.earlier {
+  margin-top: 28px;
+}
+
+.earlierBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-bottom: 12px;
+}
+
+.record .earlierBar h2 {
+  margin: 0;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.remove svg {
+  width: 13px;
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 4px 4px 4px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: 0 4px 16px rgb(29 26 33 / 14%);
+  font-size: 19px;
+  animation: appear 250ms ease-out;
+}
+
+.toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast button {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-name: fade;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Landscape: the window on the left, the record on the right. Only the record
+   scrolls, so the window and the input stay put. */
+@media (min-width: 800px) {
+  .page {
+    position: static;
+    overflow: hidden;
+    display: grid;
+    --gap: clamp(32px, 5vw, 64px);
+    grid-template-columns: minmax(0, 432fr) minmax(0, 532fr) auto;
+    gap: var(--gap);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px 0 32px;
+  }
+
+  .logger {
+    gap: 18px;
+    padding: 36px 6px 24px;
+    overflow-y: auto;
+  }
+
+  .title {
+    /* Wednesday, the longest name, has to fit the column at 800px. */
+    font-size: clamp(36px, 5.1vw, 56px);
+    line-height: 60px;
+  }
+
+  .summary {
+    margin-top: 4px;
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .dailies button {
+    height: 52px;
+  }
+
+  .record {
+    min-height: 0;
+    padding: 36px 14px 24px 0;
+    overflow-y: auto;
+    /* The month slider shows the place instead. */
+    scrollbar-width: none;
+  }
+
+  .week,
+  .todayTitle {
+    display: block;
+  }
+
+  .todayTitle + ul {
+    margin-top: 0;
+  }
+
+  .todayTitle + ul li:first-child {
+    border-top: 1px solid rgb(29 26 33 / 12%);
+  }
+
+  .week {
+    margin-bottom: 24px;
+  }
+
+  .record h2 {
+    margin-bottom: 12px;
+  }
+}

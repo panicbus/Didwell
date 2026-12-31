@@ -1,0 +1,42 @@
+.glass {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid;
+  border-radius: 3px;
+}
+
+.unsure {
+  border-style: dashed;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons button {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--lead);
+  border-radius: 5px;
+  background: var(--glass-clear);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.buttons button[aria-pressed='true'] {
+  border-color: var(--lead-lit);
+  background: var(--glass-amber);
+  font-weight: 700;
+}
